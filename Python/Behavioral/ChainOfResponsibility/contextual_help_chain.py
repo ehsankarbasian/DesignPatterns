@@ -4,11 +4,13 @@ from typing import List, Optional
 from abc import ABC, abstractmethod
 
 
+# Example from: Dive into Design Patterns Book - page 259-263
+
 class ComponentWithContextualHelpInterface(ABC):
 
     @abstractmethod
     def show_help(self) -> None:
-        raise NotImplementedError
+        pass
 
 
 class AbstractComponent(ComponentWithContextualHelpInterface):
@@ -28,6 +30,7 @@ class AbstractComponent(ComponentWithContextualHelpInterface):
         self._parent: Optional[AbstractContainer] = None
 
     def show_help(self) -> None:
+
         if self.tooltip_text is not None:
             print(f'Showing tooltip: "{self.tooltip_text}"')
             return
@@ -81,9 +84,11 @@ class Panel(AbstractContainer):
         self.modal_help_text: Optional[str] = modal_help_text
 
     def show_help(self) -> None:
+
         if self.modal_help_text is not None:
             print(f'Showing a modal window with the help text: "{self.modal_help_text}"')
             return
+
         super().show_help()
 
 
@@ -105,10 +110,12 @@ class Dialog(AbstractContainer):
         super().__init__(tooltip_text)
         self.wiki_page_url: Optional[str] = wiki_page_url
 
+
     def show_help(self) -> None:
         if self.wiki_page_url is not None:
             print(f'Opening the wiki help page: "{self.wiki_page_url}"')
             return
+
         super().show_help()
 
 
