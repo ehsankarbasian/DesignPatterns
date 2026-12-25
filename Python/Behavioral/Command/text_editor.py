@@ -1,5 +1,36 @@
 from __future__ import annotations
 
+"""
+Command pattern — trade-offs (extends the book example, pp. 278-283)
+
+Pros:
+    - Decouples the sender (Invoker/UI) from the receiver: actions become
+      standalone objects that can be queued, logged, scheduled, or replayed.
+    - Undo/redo, macros, and transactional execution come almost for free
+      once every action is a Command with execute()/undo().
+
+Cons:
+    - Memory (RAM):
+        Every undoable command in this example keeps a full EditorState
+        backup (text + selection), so retained memory grows with
+        history size x document size. A production editor needs a bounded
+        history or inverse-operation (diff) commands instead of snapshots.
+    - Sensitive data:
+        History, clipboard, and backups retain edited or deleted text in
+        plaintext in RAM. Queuing, logging, or persisting commands can leak
+        that text, so real systems need encryption at rest, redaction in
+        logs, and history expiry/clearing on demand.
+
+Command vs. Memento (undo + sensitive data):
+    - Memento also stores full snapshots, so it is not cheaper in RAM by
+      default; but a memento is opaque to its caretaker and can be stored
+      encrypted, which makes sensitive data easier to protect.
+    - Command encodes the operation itself, which enables queuing,
+      macros, and redo branching; it only beats Memento on memory when
+      it stores inverse operations instead of full state backups.
+"""
+
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, replace
 
@@ -193,6 +224,8 @@ class Application:
 
 # Client: wires everything together and drives a full editing session
 # through the Invoker, without touching concrete receivers directly.
+# TODO: bind this logic to a real GUI (window, buttons, Ctrl+C/X/V/Z/Y
+# shortcuts) later; the demo below only drives it from the console.
 if __name__ == "__main__":
     
     app = Application()
