@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 
+# TODO: Compare Command vs. Memento for undo/redo and sensitive data
+# (snapshot vs. inverse operation, opaque encrypted memento vs.
+# queued/loggable commands) when implementing the Memento pattern.
+
 class EditorMemento:
     
     def __init__(self, content: str):
