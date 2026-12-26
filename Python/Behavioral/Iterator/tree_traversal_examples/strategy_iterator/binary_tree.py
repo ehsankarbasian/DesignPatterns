@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Callable, Optional
+from typing import Optional
 
-from iterator import AbstractBaseIterable
+from iterator import AbstractIterable
+from order_strategy import TraversalStrategy
 
 
 # Element (Node)
@@ -25,6 +26,10 @@ class Node:
         self._parent: Optional[Node] = parent
         self._left_child: Optional[Node] = None
         self._right_child: Optional[Node] = None
+
+    @property
+    def name(self) -> str:
+        return self._name
 
     @property
     def parent(self) -> Optional[Node]:
@@ -60,7 +65,7 @@ class Node:
 
 
 # Concrete Aggregate / Strategy Context
-class BinaryTree(AbstractBaseIterable):
+class BinaryTree(AbstractIterable):
     """
     Design goal:
         Provide a tree container that delegates traversal to an injected iteration strategy.
@@ -75,20 +80,20 @@ class BinaryTree(AbstractBaseIterable):
 
     def __init__(self, root_name: str = "root") -> None:
         self._root: Node = Node(node_name=root_name)
-        self._iterate_strategy: Optional[Callable[[Optional[Node]], Iterator[Node]]] = None
+        self._iterate_strategy: Optional[TraversalStrategy] = None
 
     @property
     def root(self) -> Node:
         return self._root
 
     @property
-    def iterate_strategy(self) -> Callable[[Optional[Node]], Iterator[Node]]:
+    def iterate_strategy(self) -> TraversalStrategy:
         if self._iterate_strategy is None:
             raise ValueError("Iterate strategy has not been set")
         return self._iterate_strategy
 
     @iterate_strategy.setter
-    def iterate_strategy(self, value: Callable[[Optional[Node]], Iterator[Node]]) -> None:
+    def iterate_strategy(self, value: TraversalStrategy) -> None:
         self._iterate_strategy = value
 
     def add_left_child(self, name: str, parent: Node) -> Node:

@@ -11,7 +11,7 @@ Trade-offs:
 """
 
 from binary_tree import BinaryTree
-from order_strategy import in_order, post_order, pre_order
+from order_strategy import in_order_traversal, post_order_traversal, pre_order_traversal
 
 
 # Client
@@ -28,7 +28,7 @@ if __name__ == "__main__":
     g = collection.add_left_child("g", b)
     collection.add_right_child("h", g)
 
-    collection.iterate_strategy = pre_order
+    collection.iterate_strategy = pre_order_traversal
     print("\nPreOrder:")
     for node in collection:
         print(node, end=", ")
@@ -37,7 +37,7 @@ if __name__ == "__main__":
         print(node, end=", ")
     print("\n")
 
-    collection.iterate_strategy = post_order
+    collection.iterate_strategy = post_order_traversal
     print("PostOrder:")
     for node in collection:
         print(node, end=", ")
@@ -46,7 +46,7 @@ if __name__ == "__main__":
         print(node, end=", ")
     print("\n")
 
-    collection.iterate_strategy = in_order
+    collection.iterate_strategy = in_order_traversal
     print("InOrder:")
     for node in collection:
         print(node, end=", ")

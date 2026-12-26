@@ -15,17 +15,17 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Callable, Generator
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
-    from binary_tree import BinaryTree
+    from binary_tree import Node
 
-# Functional Strategy Interface
-TraversalStrategy = Callable[["BinaryTree"], Generator[Any, None, None]]
+# Functional Strategy Interface: takes a root Node, yields Nodes lazily
+TraversalStrategy = Callable[[Optional["Node"]], Generator["Node", None, None]]
 
 
 # Concrete Strategy: In-Order (DFS)
-def in_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def in_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in in-order sequence (Left, Root, Right).
@@ -36,15 +36,15 @@ def in_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]
     Trade-offs:
         Deeply unbalanced trees consume call stack proportional to tree height O(h).
     """
-    if tree is None:
+    if root is None:
         return
-    yield from in_order_traversal(tree.left_child)
-    yield tree.value
-    yield from in_order_traversal(tree.right_child)
+    yield from in_order_traversal(root.left_child)
+    yield root
+    yield from in_order_traversal(root.right_child)
 
 
 # Concrete Strategy: Reverse In-Order (DFS)
-def reverse_in_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def reverse_in_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in reverse in-order sequence (Right, Root, Left).
@@ -55,34 +55,34 @@ def reverse_in_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, Non
     Trade-offs:
         Consumes O(h) call stack memory.
     """
-    if tree is None:
+    if root is None:
         return
-    yield from reverse_in_order_traversal(tree.right_child)
-    yield tree.value
-    yield from reverse_in_order_traversal(tree.left_child)
+    yield from reverse_in_order_traversal(root.right_child)
+    yield root
+    yield from reverse_in_order_traversal(root.left_child)
 
 
-# Concrete Strategy: Pre-Order / Default DFS
-def pre_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+# Concrete Strategy: Pre-Order (DFS)
+def pre_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in pre-order sequence (Root, Left, Right).
 
     Key decisions:
-        Yield root value before exploring subtree branches.
+        Yield root before exploring subtree branches.
 
     Trade-offs:
         Consumes O(h) call stack memory.
     """
-    if tree is None:
+    if root is None:
         return
-    yield tree.value
-    yield from pre_order_traversal(tree.left_child)
-    yield from pre_order_traversal(tree.right_child)
+    yield root
+    yield from pre_order_traversal(root.left_child)
+    yield from pre_order_traversal(root.right_child)
 
 
 # Concrete Strategy: Reverse Pre-Order (DFS)
-def reverse_pre_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def reverse_pre_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in reverse pre-order sequence (Root, Right, Left).
@@ -93,34 +93,34 @@ def reverse_pre_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, No
     Trade-offs:
         Consumes O(h) call stack memory.
     """
-    if tree is None:
+    if root is None:
         return
-    yield tree.value
-    yield from reverse_pre_order_traversal(tree.right_child)
-    yield from reverse_pre_order_traversal(tree.left_child)
+    yield root
+    yield from reverse_pre_order_traversal(root.right_child)
+    yield from reverse_pre_order_traversal(root.left_child)
 
 
 # Concrete Strategy: Post-Order (DFS)
-def post_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def post_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in post-order sequence (Left, Right, Root).
 
     Key decisions:
-        Exhaust child subtrees prior to yielding root node value.
+        Exhaust child subtrees prior to yielding root node.
 
     Trade-offs:
         Consumes O(h) call stack memory.
     """
-    if tree is None:
+    if root is None:
         return
-    yield from post_order_traversal(tree.left_child)
-    yield from post_order_traversal(tree.right_child)
-    yield tree.value
+    yield from post_order_traversal(root.left_child)
+    yield from post_order_traversal(root.right_child)
+    yield root
 
 
 # Concrete Strategy: Reverse Post-Order (DFS)
-def reverse_post_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def reverse_post_order_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree in reverse post-order sequence (Right, Left, Root).
@@ -131,33 +131,33 @@ def reverse_post_order_traversal(tree: Optional[BinaryTree]) -> Generator[Any, N
     Trade-offs:
         Consumes O(h) call stack memory.
     """
-    if tree is None:
+    if root is None:
         return
-    yield from reverse_post_order_traversal(tree.right_child)
-    yield from reverse_post_order_traversal(tree.left_child)
-    yield tree.value
+    yield from reverse_post_order_traversal(root.right_child)
+    yield from reverse_post_order_traversal(root.left_child)
+    yield root
 
 
 # Concrete Strategy: Breadth-First Search (BFS / Level-Order)
-def breadth_first_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def breadth_first_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree level by level using a FIFO queue.
 
     Key decisions:
         Utilize collections.deque to maintain O(1) node enqueue and dequeue latency.
-        Yield node value lazily as each element is dequeued.
+        Yield each node lazily as it is dequeued.
 
     Trade-offs:
         Allocates O(w) heap memory where w represents maximum tree width.
     """
-    if tree is None:
+    if root is None:
         return
 
-    queue: deque[BinaryTree] = deque([tree])
+    queue: deque[Node] = deque([root])
     while queue:
-        current: BinaryTree = queue.popleft()
-        yield current.value
+        current = queue.popleft()
+        yield current
         if current.left_child is not None:
             queue.append(current.left_child)
         if current.right_child is not None:
@@ -165,7 +165,7 @@ def breadth_first_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, 
 
 
 # Concrete Strategy: Reverse Breadth-First Search (BFS / Right-to-Left Level-Order)
-def reverse_breadth_first_traversal(tree: Optional[BinaryTree]) -> Generator[Any, None, None]:
+def reverse_breadth_first_traversal(root: Optional[Node]) -> Generator[Node, None, None]:
     """
     Design goal:
         Traverse binary tree level by level from right to left using a FIFO queue.
@@ -176,14 +176,23 @@ def reverse_breadth_first_traversal(tree: Optional[BinaryTree]) -> Generator[Any
     Trade-offs:
         Allocates O(w) heap memory where w represents maximum tree width.
     """
-    if tree is None:
+    if root is None:
         return
 
-    queue: deque[BinaryTree] = deque([tree])
+    queue: deque[Node] = deque([root])
     while queue:
-        current: BinaryTree = queue.popleft()
-        yield current.value
+        current = queue.popleft()
+        yield current
         if current.right_child is not None:
             queue.append(current.right_child)
         if current.left_child is not None:
             queue.append(current.left_child)
+
+
+# Maps each forward strategy to its reverse counterpart
+REVERSE_STRATEGY_MAP: dict[TraversalStrategy, TraversalStrategy] = {
+    in_order_traversal: reverse_in_order_traversal,
+    pre_order_traversal: reverse_pre_order_traversal,
+    post_order_traversal: reverse_post_order_traversal,
+    breadth_first_traversal: reverse_breadth_first_traversal,
+}

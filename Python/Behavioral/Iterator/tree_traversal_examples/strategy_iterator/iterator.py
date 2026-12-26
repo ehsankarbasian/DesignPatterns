@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
-from typing import Callable, Optional, TYPE_CHECKING
+from typing import Optional, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from binary_tree import BinaryTree, Node
@@ -26,7 +26,7 @@ class AbstractIterable(ABC, Iterable):
 
     @property
     @abstractmethod
-    def iterate_strategy(self) -> Callable[[Optional[Node]], Iterator[Node]]:
+    def iterate_strategy(self) -> TraversalStrategy:
         pass
 
     def __iter__(self) -> _BinaryTreeIterator:
