@@ -12,6 +12,8 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 
 
+# Dive into Design Patterns (pages 327, 328)
+
 class MementoInterface(ABC):
     """Intermediary interface: exposes only the memento's metadata."""
 
